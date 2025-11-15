@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UserRecon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+        50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.8); }
+      }
+      
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid rgba(59, 130, 246, 0.2);
+        border-top-color: #3b82f6;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      
+      .glow-border {
+        position: relative;
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+      }
+      
+      .glow-border:hover {
+        border-color: rgba(59, 130, 246, 0.6);
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+      }
+      
+      .stat-card {
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        transition: all 0.3s ease;
+      }
+      
+      .stat-card:hover {
+        border-color: rgba(59, 130, 246, 0.5);
+        transform: translateY(-2px);
+      }
+      
+      .gradient-text {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      
+      .glass-effect {
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+      }
+    </style>
+  </head>
+  <body class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 min-h-screen text-gray-100 font-sans antialiased">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+      <!-- Header -->
+      <header class="text-center mb-12 pt-8">
+        <div class="inline-block mb-4">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/50">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </div>
+        </div>
+        <h1 class="text-5xl font-bold mb-3 gradient-text tracking-tight">UserRecon</h1>
+        <p class="text-gray-400 text-lg font-light">OSINT Tool for Cross-Platform Identity & Breach Investigation</p>
+      </header>
+
+      <!-- Search Section -->
+      <div class="search-section mb-12">
+        <div class="max-w-3xl mx-auto glass-effect rounded-2xl p-8 shadow-2xl">
+          <div class="flex flex-col md:flex-row gap-4">
+            <input
+              type="text"
+              id="identifier"
+              placeholder="Enter username or email address"
+              required
+              class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-6 py-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            />
+            <select id="scanType" class="bg-slate-800 border border-slate-700 rounded-xl px-6 py-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all cursor-pointer">
+              <option value="username">Username</option>
+              <option value="email">Email</option>
+            </select>
+            <button id="scanBtn" onclick="startScan()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-8 py-4 rounded-xl transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-blue-500/50 whitespace-nowrap">
+              Start Investigation
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loading" class="loading hidden">
+        <div class="glass-effect rounded-2xl p-12 text-center max-w-md mx-auto">
+          <div class="spinner mx-auto mb-6"></div>
+          <p class="text-gray-300 text-lg">Scanning platforms and checking breaches...</p>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div id="results" class="results hidden">
+        <!-- Summary Card -->
+        <div class="summary-card mb-8">
+          <div class="glass-effect rounded-2xl p-8 shadow-2xl">
+            <h3 class="text-2xl font-bold mb-6 text-center gradient-text">Investigation Summary</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="stat-card rounded-xl p-6 text-center">
+                <div class="text-4xl font-bold text-blue-400 mb-2" id="platformsChecked">0</div>
+                <div class="text-gray-400 text-sm uppercase tracking-wider">Platforms Checked</div>
+              </div>
+              <div class="stat-card rounded-xl p-6 text-center">
+                <div class="text-4xl font-bold text-green-400 mb-2" id="platformsFound">0</div>
+                <div class="text-gray-400 text-sm uppercase tracking-wider">Platforms Found</div>
+              </div>
+              <div class="stat-card rounded-xl p-6 text-center">
+                <div class="text-4xl font-bold text-red-400 mb-2" id="breachesFound">0</div>
+                <div class="text-gray-400 text-sm uppercase tracking-wider">Breaches Found</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Grid -->
+        <div class="results-grid grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <!-- Social Media Results -->
+          <div class="social-results">
+            <div class="glass-effect rounded-2xl p-8 shadow-2xl h-full">
+              <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                Social Media Presence
+              </h3>
+              <div id="socialResults" class="platforms-list space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Breach Results -->
+          <div class="breach-results">
+            <div class="glass-effect rounded-2xl p-8 shadow-2xl h-full">
+              <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <span class="w-2 h-2 bg-red-400 rounded-full animate-pulse"></span>
+                Data Breach Exposure
+              </h3>
+              <div id="breachResults" class="breaches-list space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="export-section">
+          <div class="glass-effect rounded-2xl p-8 shadow-2xl">
+            <h3 class="text-2xl font-bold mb-6 text-center gradient-text">Export Report</h3>
+            <div class="flex flex-wrap justify-center gap-4">
+              <button onclick="exportReport('pdf')" class="export-btn pdf bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white font-semibold px-8 py-3 rounded-xl transition-all transform hover:scale-105 active:scale-95 shadow-lg">
+                📄 Export as PDF
+              </button>
+              <button onclick="exportReport('csv')" class="export-btn csv bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white font-semibold px-8 py-3 rounded-xl transition-all transform hover:scale-105 active:scale-95 shadow-lg">
+                📊 Export as CSV
+              </button>
+              <button onclick="exportReport('html')" class="export-btn html bg-gradient-to-r from-orange-600 to-yellow-600 hover:from-orange-700 hover:to-yellow-700 text-white font-semibold px-8 py-3 rounded-xl transition-all transform hover:scale-105 active:scale-95 shadow-lg">
+                🌐 Export as HTML
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div id="error" class="error hidden">
+        <div class="glass-effect border-red-500 rounded-2xl p-8 text-center max-w-md mx-auto">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/20 flex items-center justify-center">
+            <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <p id="errorMessage" class="text-red-400 text-lg"></p>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
